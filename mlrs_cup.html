@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>MLRS CUP — Официальная лига турниров Oxide: Survival Island</title>
+    <style>
+        :root {
+            --bg-main: #070a0f;
+            --bg-surface: #0f151e;
+            --bg-elevated: #16202e;
+            --border: rgba(148, 163, 184, 0.16);
+            --border-bright: rgba(255, 87, 34, 0.45);
+            --orange: #ff5722;
+            --orange-soft: #ff8a65;
+            --orange-glow: rgba(255, 87, 34, 0.28);
+            --cyan: #00e5ff;
+            --cyan-glow: rgba(0, 229, 255, 0.22);
+            --green: #00e676;
+            --gold: #ffd700;
+            --silver: #cbd5e1;
+            --bronze: #d97706;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text);
+            line-height: 1.55;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 15% 0%, rgba(255, 87, 34, 0.16), transparent 60%),
+                radial-gradient(ellipse 70% 45% at 88% 15%, rgba(0, 229, 255, 0.12), transparent 60%),
+                linear-gradient(to bottom, rgba(7, 10, 15, 0.4), rgba(7, 10, 15, 0.98));
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 36px 36px;
+            mask-image: radial-gradient(circle at 50% 20%, black 35%, transparent 85%);
+        }
+
+        /* Навигация */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(7, 10, 15, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-inner {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            font-size: 1.35rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .logo-mark {
+            width: 10px;
+            height: 22px;
+            border-radius: 3px;
+            background: linear-gradient(180deg, var(--orange), var(--cyan));
+            box-shadow: 0 0 12px var(--orange-glow);
+        }
+
+        .logo span {
+            background: linear-gradient(90deg, var(--orange), var(--orange-soft));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 2px;
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid transparent;
+            color: var(--muted);
+            padding: 9px 14px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .tab-btn.active {
+            color: #061017;
+            background: linear-gradient(90deg, var(--cyan), #67f0ff);
+            box-shadow: 0 0 18px var(--cyan-glow);
+        }
+
+        .tab-btn.admin-pill.unlocked {
+            border-color: rgba(0, 230, 118, 0.45);
+            color: var(--green);
+        }
+
+        .tab-btn.admin-pill.active.unlocked {
+            color: #061017;
+            background: linear-gradient(90deg, var(--green), #69f0ae);
+            box-shadow: 0 0 18px rgba(0, 230, 118, 0.3);
+        }
+
+        .container {
+            max-width: 1140px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 16px 48px;
+            flex: 1;
+        }
+
+        .page-view {
+            display: none;
+        }
+
+        .page-view.active {
+            display: block;
+            animation: pageEnter 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        @keyframes pageEnter {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Герой-блок */
+        .hero-box {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(22, 32, 46, 0.92) 0%, rgba(12, 18, 28, 0.96) 100%);
+            border: 1px solid var(--border-bright);
+            border-radius: var(--radius-lg);
+            padding: 28px 22px;
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .hero-box::after {
+            content: "";
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 87, 34, 0.22), transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-text {
+            max-width: 660px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 230, 118, 0.1);
+            border: 1px solid rgba(0, 230, 118, 0.45);
+            color: var(--green);
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            margin-bottom: 12px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--green);
+            animation: pulseDot 1.8s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(0.85); }
+        }
+
+        .hero-box h1 {
+            font-size: clamp(1.65rem, 4.5vw, 2.5rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            line-height: 1.15;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ffffff 25%, var(--orange-soft) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-box p {
+            color: var(--muted);
+            font-size: 0.96rem;
+        }
+
+        .hero-actions {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Кнопки */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 11px 20px;
+            border-radius: var(--radius-sm);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--orange), #ff7043);
+            color: #fff;
+            box-shadow: 0 6px 22px var(--orange-glow);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 8px 26px rgba(255, 87, 34, 0.45);
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .btn-danger {
+            background: rgba(255, 87, 34, 0.14);
+            color: var(--orange-soft);
+            border-color: rgba(255, 87, 34, 0.45);
+        }
+
+        .btn-small {
+            min-height: 38px;
+            padding: 8px 13px;
+            font-size: 0.78rem;
+        }
+
+        /* Заголовки секций */
+        .section-header {
+            margin: 30px 0 16px;
+        }
+
+        .section-header:first-child {
+            margin-top: 0;
+        }
+
+        .section-header h2 {
+            font-size: clamp(1.25rem, 3.5vw, 1.65rem);
+            font-weight: 850;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #fff;
+        }
+
+        .section-header p {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 3px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .card h3 {
+            color: var(--cyan);
+            font-size: 1.05rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Карточки турниров */
+        .tourney-stack {
+            display: grid;
+            gap: 16px;
+        }
+
+        .tourney-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .tourney-card.live {
+            background: linear-gradient(160deg, rgba(255, 87, 34, 0.08), var(--bg-surface) 45%);
+            border-color: var(--border-bright);
+            box-shadow: 0 10px 30px rgba(255, 87, 34, 0.12);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            margin-bottom: 10px;
+        }
+
+        .badge-live {
+            background: rgba(255, 87, 34, 0.18);
+            color: var(--orange-soft);
+            border: 1px solid rgba(255, 87, 34, 0.5);
+        }
+
+        .badge-upcoming {
+            background: rgba(0, 229, 255, 0.12);
+            color: var(--cyan);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+        }
+
+        .tourney-meta {
+            list-style: none;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .tourney-meta li {
+            padding: 5px 0;
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
+        }
+
+        .tourney-meta li:last-child {
+            border-bottom: none;
+        }
+
+        .tourney-meta strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        /* Табло / Leaderboard */
+        .scoreboard-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-bright);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-top: 18px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        .scoreboard-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .scoreboard-top h3 {
+            font-size: 1.15rem;
+            font-weight: 850;
+            text-transform: uppercase;
+            color: #fff;
+        }
+
+        .live-tag {
+            color: var(--orange-soft);
+            font-weight: 700;
+            font-size: 0.8rem;
+            background: rgba(255, 87, 34, 0.12);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: rgba(7, 10, 15, 0.45);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 520px;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: var(--bg-elevated);
+            color: var(--muted);
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            white-space: nowrap;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            font-weight: 900;
+            font-size: 0.85rem;
+            background: var(--bg-elevated);
+        }
+
+        .rank-1 { background: rgba(255, 215, 0, 0.16); color: var(--gold); border: 1px solid rgba(255, 215, 0, 0.5); }
+        .rank-2 { background: rgba(203, 213, 225, 0.16); color: var(--silver); border: 1px solid rgba(203, 213, 225, 0.45); }
+        .rank-3 { background: rgba(217, 119, 6, 0.18); color: #fbbf24; border: 1px solid rgba(217, 119, 6, 0.5); }
+
+        .clan-tag {
+            color: var(--orange-soft);
+            font-weight: 800;
+            margin-right: 5px;
+        }
+
+        .points-cell {
+            font-weight: 900;
+            color: var(--cyan);
+            font-size: 1.02rem;
+            white-space: nowrap;
+        }
+
+        /* Формы */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.84rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            background: rgba(7, 10, 15, 0.78);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.12);
+        }
+
+        /* Вход в админку */
+        .login-card {
+            max-width: 440px;
+            margin: 24px auto;
+            background: linear-gradient(160deg, var(--bg-elevated), var(--bg-surface));
+            border: 1px solid var(--border-bright);
+            border-radius: var(--radius-lg);
+            padding: 28px 22px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+        }
+
+        .login-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(255, 87, 34, 0.15);
+            border: 1px solid rgba(255, 87, 34, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 14px;
+        }
+
+        .admin-header-bar {
+            background: var(--bg-surface);
+            border: 1px solid rgba(0, 230, 118, 0.35);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-bottom: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .admin-tourney-item {
+            background: rgba(7, 10, 15, 0.65);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .admin-tourney-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .admin-grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .admin-grid-inputs input {
+            width: 100%;
+            min-height: 42px;
+            background: rgba(7, 10, 15, 0.78);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        /* Списки правил */
+        .rule-list {
+            list-style: none;
+        }
+
+        .rule-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+            font-size: 0.92rem;
+            color: #e2e8f0;
+        }
+
+        .rule-list li:last-child {
+            border-bottom: none;
+        }
+
+        .score-pill {
+            display: inline-block;
+            background: rgba(0, 229, 255, 0.14);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            color: var(--cyan);
+            font-weight: 800;
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-right: 6px;
+        }
+
+        /* Тост-уведомление */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translate(-50%, 24px);
+            background: var(--bg-elevated);
+            color: #fff;
+            border: 1px solid var(--cyan);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 18px var(--cyan-glow);
+            padding: 11px 18px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            z-index: 300;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            max-width: calc(100% - 32px);
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        footer {
+            text-align: center;
+            padding: 22px 16px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.84rem;
+            background: rgba(7, 10, 15, 0.7);
+        }
+
+        @media (max-width: 780px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-inner {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 10px 14px 12px;
+                gap: 10px;
+            }
+
+            .logo {
+                justify-content: center;
+            }
+
+            .nav-tabs {
+                justify-content: space-between;
+                gap: 5px;
+            }
+
+            .tab-btn {
+                flex: 1 1 auto;
+                text-align: center;
+                padding: 9px 8px;
+                font-size: 0.78rem;
+            }
+
+            .hero-box {
+                padding: 22px 18px;
+                border-radius: var(--radius-md);
+            }
+
+            .hero-actions,
+            .hero-actions .btn {
+                width: 100%;
+            }
+
+            .scoreboard-box,
+            .card,
+            .tourney-card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a class="logo" onclick="switchPage('tournaments')">
+                <span class="logo-mark"></span>
+                MLRS <span>CUP</span>
+            </a>
+            <div class="nav-tabs" role="tablist">
+                <button type="button" class="tab-btn active" data-page="tournaments" onclick="switchPage('tournaments')">🏆 Турниры</button>
+                <button type="button" class="tab-btn" data-page="register" onclick="switchPage('register')">📝 Регистрация</button>
+                <button type="button" class="tab-btn" data-page="rules" onclick="switchPage('rules')">⚖️ Правила</button>
+                <button type="button" class="tab-btn admin-pill" id="navAdminBtn" data-page="admin" onclick="switchPage('admin')">🔐 Админка</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- СТРАНИЦА 1: ТУРНИРЫ (ТЕКУЩИЕ, ПРЕДСТОЯЩИЕ И ТАБЛО) -->
+        <section id="page-tournaments" class="page-view active">
+            <div class="hero-box">
+                <div class="hero-text">
+                    <div class="status-pill"><span class="dot"></span> Лига Oxide: Survival Island</div>
+                    <h1>MLRS CUP — Официальные турниры</h1>
+                    <p>Клановые сражения на выживание, рейды шкафов, контроль AirDrop и судейская проверка откатов. Следите за актуальным табло сезона или подавайте заявку на следующий этап.</p>
+                </div>
+                <div class="hero-actions">
+                    <button type="button" class="btn btn-primary" onclick="switchPage('register')">Подать заявку клана</button>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2>🔥 Действующие турниры и табло</h2>
+                <p>Активные этапы сезона и живая таблица результатов по проверенным откатам</p>
+            </div>
+
+            <div id="liveTournamentsContainer" class="tourney-stack"></div>
+
+            <!-- ТАБЛО ДЕЙСТВУЮЩЕГО ТУРНИРА -->
+            <div class="scoreboard-box">
+                <div class="scoreboard-top">
+                    <h3 id="scoreboardHeading">📊 Турнирное табло сезона</h3>
+                    <span class="live-tag">● Судейская проверка откатов</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Клан</th>
+                                <th>Рейды</th>
+                                <th>Замесы</th>
+                                <th>Очки</th>
+                            </tr>
+                        </thead>
+                        <tbody id="publicTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2>📅 Предстоящие турниры</h2>
+                <p>Открыта предварительная регистрация составов</p>
+            </div>
+
+            <div id="upcomingTournamentsContainer" class="grid-2"></div>
+        </section>
+
+        <!-- СТРАНИЦА 2: РЕГИСТРАЦИЯ НА ТУРНИР -->
+        <section id="page-register" class="page-view">
+            <div class="section-header">
+                <h2>📝 Регистрация клана на турнир</h2>
+                <p>Заполните анкету состава, скопируйте готовый текст и отправьте в Telegram-чат MLRS CUP</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Данные команды</h3>
+                    <div class="form-group">
+                        <label for="regTourney">Выберите турнир</label>
+                        <select id="regTourney"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="regClan">Название и тег клана</label>
+                        <input type="text" id="regClan" placeholder="Например: [IRON] Стальные">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="regLeader">Капитан клана (Ник в игре + @Telegram)</label>
+                        <input type="text" id="regLeader" placeholder="Например: IronKing / @iron_oxide">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="regPlayers">Игровые ID и ники участников (до 6 человек)</label>
+                        <textarea id="regPlayers" rows="5" placeholder="1. 18492011 — IronKing&#10;2. 19402844 — Shadow&#10;3. 20491822 — SniperPro"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="regRecorders">Ответственные за запись экрана (минимум 2–3 игрока)</label>
+                        <input type="text" id="regRecorders" placeholder="IronKing, Shadow, SniperPro">
+                    </div>
+
+                    <button type="button" class="btn btn-primary" style="width: 100%;" onclick="generateApplication()">📋 Сформировать и скопировать заявку</button>
+                </div>
+
+                <div class="card">
+                    <h3>Готовая анкета для отправки</h3>
+                    <p style="color: var(--muted); font-size: 0.88rem; margin-bottom: 12px;">
+                        После нажатия кнопки текст скопируется в буфер обмена. Вставьте его в ветку регистрации в Telegram.
+                    </p>
+                    <div class="form-group">
+                        <textarea id="regOutput" rows="12" readonly placeholder="Здесь появится готовая заявка..."></textarea>
+                    </div>
+                    <div class="grid-2" style="gap: 10px;">
+                        <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-small">🏆 Чат MLRS CUP</a>
+                        <button type="button" class="btn btn-secondary btn-small" onclick="switchPage('rules')">Правила лиги</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- СТРАНИЦА 3: ПРАВИЛА И РЕГЛАМЕНТ -->
+        <section id="page-rules" class="page-view">
+            <div class="section-header">
+                <h2>⚖️ Официальный регламент MLRS CUP</h2>
+                <p>Единые правила турниров по Oxide: Survival Island и система начисления очков</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>1. Порядок проведения</h3>
+                    <ul class="rule-list">
+                        <li><strong>Секретность сервера:</strong> Номер сервера выбирается судьями и сообщается капитанам за 20–30 минут до старта.</li>
+                        <li><strong>Фиксация главной базы:</strong> После захода лидер ставит основной дом со шкафом и отправляет судье скриншот с координатами.</li>
+                        <li><strong>Обязательные откаты:</strong> Минимум 2–3 игрока в клане обязаны снимать экран во время игры для проверки и подсчёта баллов.</li>
+                        <li><strong>Античит и честная игра:</strong> Читы, макросы и баги текстур ведут к мгновенной дисквалификации всего клана.</li>
+                        <li><strong>Лимит состава:</strong> До 6 игроков в заявке. Замены по ходу турнира — только через главного судью.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>2. Система начисления баллов</h3>
+                    <ul class="rule-list">
+                        <li><span class="score-pill">+50 очков</span> <strong>Снос шкафа главной базы соперника</strong> (по откату рейда).</li>
+                        <li><span class="score-pill">+20 очков</span> <strong>Рейд вспомогательной базы</strong> клана-участника.</li>
+                        <li><span class="score-pill">+15 очков</span> <strong>Победа в клановом замесе</strong> (от 3 подтверждённых убийств).</li>
+                        <li><span class="score-pill">+10 очков</span> <strong>Захват и лут AirDrop</strong> в присутствии соперников.</li>
+                        <li><span class="score-pill">+40 очков</span> <strong>Сохранение главной базы</strong> (шкафа) до финала 7-го дня.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2>🏅 Форматы призового фонда</h2>
+                <p>Награды распределяются по формату конкретного сезона</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Формат А: Спонсорский турнир</h3>
+                    <ul class="rule-list">
+                        <li>🥇 <strong>1 место:</strong> Prime-статус капитану/MVP + 2000 монет на банк клана + закреплённый пост-интервью в MLRS NEWS на 7 дней.</li>
+                        <li>🥈 <strong>2 место:</strong> Пакет игровых монет на выбор (скин / турель / спальник) для 2 лучших стрелков + пост с хайлайтами.</li>
+                        <li>🥉 <strong>3 место:</strong> Бесплатный слот без отбора на следующий сезон + упоминание в зале славы.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Формат Б: Турнир со сбором проходки</h3>
+                    <ul class="rule-list">
+                        <li>🥇 <strong>1 место:</strong> 70% от общего призового банка турнира.</li>
+                        <li>🥈 <strong>2 место:</strong> 30% от общего призового банка турнира.</li>
+                        <li>🥉 <strong>3 место:</strong> Бесплатная проходка на следующий турнир + публикация в канале MLRS NEWS.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- СТРАНИЦА 4: ВХОД И АДМИН-ПАНЕЛЬ -->
+        <section id="page-admin" class="page-view">
+            <!-- БЛОК ВХОДА -->
+            <div id="adminLoginView" class="login-card">
+                <div class="login-icon">🔐</div>
+                <h2 style="font-size: 1.4rem; text-transform: uppercase; margin-bottom: 6px;">Вход для организаторов</h2>
+                <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 18px;">
+                    Авторизуйтесь, чтобы добавлять и редактировать турниры, менять статусы и обновлять очки в табло.
+                </p>
+
+                <form onsubmit="handleAdminLogin(event)">
+                    <div class="form-group">
+                        <label for="adminLoginUser">Логин</label>
+                        <input type="text" id="adminLoginUser" placeholder="Введите логин" autocomplete="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminLoginPass">Пароль</label>
+                        <input type="password" id="adminLoginPass" placeholder="Введите пароль" autocomplete="current-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Войти в админ-панель</button>
+                </form>
+            </div>
+
+            <!-- РАБОЧАЯ ПАНЕЛЬ АДМИНИСТРАТОРА -->
+            <div id="adminDashboardView" style="display: none;">
+                <div class="admin-header-bar">
+                    <div>
+                        <span class="badge badge-live" style="margin-bottom: 4px;" id="adminRoleBadge">● Администратор: —</span>
+                        <h2 style="font-size: 1.3rem; text-transform: uppercase;">Панель управления MLRS CUP</h2>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-secondary btn-small" onclick="switchPage('tournaments')">Посмотреть сайт</button>
+                        <button type="button" class="btn btn-danger btn-small" onclick="handleAdminLogout()">Выйти</button>
+                    </div>
+                </div>
+
+                <!-- УПРАВЛЕНИЕ ТУРНИРАМИ -->
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>➕ Добавить новый турнир</h3>
+                        <div class="form-group">
+                            <label for="newTourneyTitle">Название турнира</label>
+                            <input type="text" id="newTourneyTitle" placeholder="Например: MLRS CUP: Spring Clash #6">
+                        </div>
+                        <div class="form-group">
+                            <label for="newTourneyStatus">Раздел / Статус</label>
+                            <select id="newTourneyStatus">
+                                <option value="live">🔥 Действующий (идёт сейчас)</option>
+                                <option value="upcoming" selected>📅 Предстоящий (открыта регистрация)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="newTourneyBadge">Плашка статуса</label>
+                            <input type="text" id="newTourneyBadge" placeholder="Например: Регистрация открыта / День 1 из 7">
+                        </div>
+                        <div class="form-group">
+                            <label for="newTourneyDate">Дата старта / Длительность</label>
+                            <input type="text" id="newTourneyDate" placeholder="Например: 10 января 2027 • 7 дней">
+                        </div>
+                        <div class="form-group">
+                            <label for="newTourneyFormat">Формат и условия</label>
+                            <input type="text" id="newTourneyFormat" placeholder="Например: Кланы до 6 игроков • Официальный сервер">
+                        </div>
+                        <div class="form-group">
+                            <label for="newTourneyPrize">Призовой фонд</label>
+                            <input type="text" id="newTourneyPrize" placeholder="Например: Спонсорский банк + Prime + 2000 монет">
+                        </div>
+                        <div class="form-group">
+                            <label for="newTourneySlots">Слоты / Участники</label>
+                            <input type="text" id="newTourneySlots" placeholder="Например: Свободных слотов: 10 из 16">
+                        </div>
+                        <button type="button" class="btn btn-primary" style="width: 100%;" onclick="addTournament()">Опубликовать турнир</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>📋 Список всех турниров</h3>
+                        <p style="color: var(--muted); font-size: 0.86rem; margin-bottom: 12px;">
+                            Переключайте статус турнира между «Действующий» и «Предстоящий» или удаляйте завершённые.
+                        </p>
+                        <div id="adminTournamentsList"></div>
+                    </div>
+                </div>
+
+                <!-- УПРАВЛЕНИЕ ТАБЛО -->
+                <div class="card" style="margin-top: 20px;">
+                    <h3>📊 Управление турнирным табло</h3>
+                    <p style="color: var(--muted); font-size: 0.88rem; margin-bottom: 14px;">
+                        Добавляйте кланы или обновляйте очки существующих (укажите тот же тег клана для обновления).
+                    </p>
+
+                    <div class="admin-grid-inputs">
+                        <input type="text" id="inTag" placeholder="Тег (APEX)" maxlength="8">
+                        <input type="text" id="inName" placeholder="Название клана">
+                        <input type="number" id="inRaids" placeholder="Рейды" min="0" inputmode="numeric">
+                        <input type="number" id="inFights" placeholder="Замесы" min="0" inputmode="numeric">
+                        <input type="number" id="inPoints" placeholder="Очки" min="0" inputmode="numeric">
+                    </div>
+
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
+                        <button type="button" class="btn btn-primary btn-small" onclick="addOrUpdateClan()">+ Добавить / Обновить клан</button>
+                        <button type="button" class="btn btn-secondary btn-small" onclick="resetClans()">Сбросить к стандарту</button>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Клан</th>
+                                    <th>Рейды</th>
+                                    <th>Замесы</th>
+                                    <th>Очки</th>
+                                    <th>Действие</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <footer>
+        © 2026 MLRS NEWS &amp; MLRS CUP • Официальная лига турниров Oxide: Survival Island
+    </footer>
+
+    <script>
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2600);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // --- АВТОРИЗАЦИЯ АДМИНОВ ---
+        const ADMIN_ACCOUNTS = {
+            harven: { displayName: 'Harven', passwordHash: 'mlrs4618' },
+            dozor: { displayName: 'Dozor', passwordHash: 'mlrs4618' }
+        };
+
+        function getLoggedInAdmin() {
+            return sessionStorage.getItem('mlrs_admin_user') || '';
+        }
+
+        function updateAdminUI() {
+            const currentAdmin = getLoggedInAdmin();
+            const loginView = document.getElementById('adminLoginView');
+            const dashView = document.getElementById('adminDashboardView');
+            const navBtn = document.getElementById('navAdminBtn');
+            const roleBadge = document.getElementById('adminRoleBadge');
+
+            if (currentAdmin) {
+                loginView.style.display = 'none';
+                dashView.style.display = 'block';
+                navBtn.classList.add('unlocked');
+                navBtn.textContent = `⚙️ ${currentAdmin}`;
+                roleBadge.textContent = `● Администратор: ${currentAdmin}`;
+            } else {
+                loginView.style.display = 'block';
+                dashView.style.display = 'none';
+                navBtn.classList.remove('unlocked');
+                navBtn.textContent = '🔐 Админка';
+            }
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const rawUser = document.getElementById('adminLoginUser').value.trim();
+            const pass = document.getElementById('adminLoginPass').value;
+            const account = ADMIN_ACCOUNTS[rawUser.toLowerCase()];
+
+            if (account && pass === account.passwordHash) {
+                sessionStorage.setItem('mlrs_admin_user', account.displayName);
+                document.getElementById('adminLoginPass').value = '';
+                updateAdminUI();
+                showToast(`Вход выполнен: ${account.displayName}`);
+            } else {
+                showToast('Неверный логин или пароль');
+            }
+        }
+
+        function handleAdminLogout() {
+            sessionStorage.removeItem('mlrs_admin_user');
+            updateAdminUI();
+            showToast('Вы вышли из админ-панели');
+        }
+
+        // --- НАВИГАЦИЯ ---
+        function switchPage(pageName) {
+            document.querySelectorAll('.page-view').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.page === pageName);
+            });
+
+            const target = document.getElementById('page-' + pageName);
+            if (target) {
+                target.classList.add('active');
+                window.location.hash = pageName;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function selectTournamentAndRegister(tourneyTitle) {
+            const select = document.getElementById('regTourney');
+            for (let i = 0; i < select.options.length; i++) {
+                if (select.options[i].value === tourneyTitle) {
+                    select.selectedIndex = i;
+                    break;
+                }
+            }
+            switchPage('register');
+        }
+
+        // --- ДАННЫЕ ТУРНИРОВ ---
+        const defaultTournaments = [
+            {
+                id: 't1',
+                status: 'live',
+                badge: '● Идёт сейчас — День 4 из 7',
+                title: 'MLRS CUP: Winter Clash (Сезон #4)',
+                date: '4 – 11 декабря 2026 • 7 дней',
+                format: 'Кланы до 6 игроков • Официальный сервер',
+                prize: 'Спонсорский банк + Prime-статусы + 2000 монет клану-победителю',
+                slots: 'Участников в сетке: 12 кланов'
+            },
+            {
+                id: 't2',
+                status: 'upcoming',
+                badge: 'Регистрация открыта',
+                title: 'MLRS CUP: Pro League #5',
+                date: '20 декабря 2026 • 18:00 (7 дней)',
+                format: 'Кланы до 6 игроков • Обязательные откаты',
+                prize: 'Спонсорский банк (монеты, Prime, закреп в MLRS NEWS)',
+                slots: 'Свободных слотов: 7 из 16'
+            },
+            {
+                id: 't3',
+                status: 'upcoming',
+                badge: 'Анонс • Взносы 70/30',
+                title: 'MLRS CUP: Weekend Raid Cup',
+                date: '27 декабря 2026 • 17:00 (3 дня)',
+                format: 'Блиц-формат • Кланы до 6 игроков',
+                prize: '70% банка — 1 место / 30% — 2 место',
+                slots: 'Свободных слотов: 12 из 16'
+            }
+        ];
+
+        let tournaments = JSON.parse(localStorage.getItem('mlrs_cup_tournaments')) || defaultTournaments.slice();
+
+        function saveAndRenderTournaments() {
+            localStorage.setItem('mlrs_cup_tournaments', JSON.stringify(tournaments));
+            renderPublicTournaments();
+            renderRegistrationSelect();
+            renderAdminTournaments();
+        }
+
+        function renderPublicTournaments() {
+            const liveContainer = document.getElementById('liveTournamentsContainer');
+            const upcomingContainer = document.getElementById('upcomingTournamentsContainer');
+            const scoreboardHeading = document.getElementById('scoreboardHeading');
+
+            const liveList = tournaments.filter(t => t.status === 'live');
+            const upcomingList = tournaments.filter(t => t.status === 'upcoming');
+
+            if (liveList.length > 0) {
+                scoreboardHeading.textContent = `📊 Табло: ${liveList[0].title}`;
+                liveContainer.innerHTML = liveList.map(t => `
+                    <div class="tourney-card live">
+                        <div>
+                            <span class="badge badge-live">${escapeHtml(t.badge)}</span>
+                            <h3 style="font-size: 1.3rem; color: #fff;">${escapeHtml(t.title)}</h3>
+                            <ul class="tourney-meta">
+                                <li><strong>Сроки:</strong> ${escapeHtml(t.date)}</li>
+                                <li><strong>Формат:</strong> ${escapeHtml(t.format)}</li>
+                                <li><strong>Призовой фонд:</strong> ${escapeHtml(t.prize)}</li>
+                                <li><strong>Сетка:</strong> ${escapeHtml(t.slots)}</li>
+                            </ul>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                scoreboardHeading.textContent = '📊 Турнирное табло сезона';
+                liveContainer.innerHTML = `<div class="card"><p style="color: var(--muted);">Сейчас нет активных турниров в эфире. Следите за предстоящими стартами ниже.</p></div>`;
+            }
+
+            if (upcomingList.length > 0) {
+                upcomingContainer.innerHTML = upcomingList.map(t => `
+                    <div class="tourney-card">
+                        <div>
+                            <span class="badge badge-upcoming">${escapeHtml(t.badge)}</span>
+                            <h3 style="color: #fff; font-size: 1.2rem;">${escapeHtml(t.title)}</h3>
+                            <ul class="tourney-meta">
+                                <li><strong>Старт:</strong> ${escapeHtml(t.date)}</li>
+                                <li><strong>Формат:</strong> ${escapeHtml(t.format)}</li>
+                                <li><strong>Призы:</strong> ${escapeHtml(t.prize)}</li>
+                                <li><strong>Слоты:</strong> ${escapeHtml(t.slots)}</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-primary btn-small" style="width: 100%;" onclick="selectTournamentAndRegister('${escapeHtml(t.title).replace(/'/g, "\\'")}')">Зарегистрироваться</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                upcomingContainer.innerHTML = `<div class="card"><p style="color: var(--muted);">Новые турниры скоро появятся в расписании.</p></div>`;
+            }
+        }
+
+        function renderRegistrationSelect() {
+            const select = document.getElementById('regTourney');
+            const currentVal = select.value;
+            if (tournaments.length === 0) {
+                select.innerHTML = `<option value="MLRS CUP (Общий резерв)">MLRS CUP (Общий резерв)</option>`;
+                return;
+            }
+            select.innerHTML = tournaments.map(t => {
+                const label = t.status === 'live' ? `${t.title} (Добор / Резерв)` : `${t.title} (${t.date})`;
+                return `<option value="${escapeHtml(t.title)}">${escapeHtml(label)}</option>`;
+            }).join('');
+            if (currentVal) select.value = currentVal;
+        }
+
+        function renderAdminTournaments() {
+            const container = document.getElementById('adminTournamentsList');
+            if (tournaments.length === 0) {
+                container.innerHTML = `<p style="color: var(--muted);">Список турниров пуст.</p>`;
+                return;
+            }
+
+            container.innerHTML = tournaments.map((t, idx) => `
+                <div class="admin-tourney-item">
+                    <div>
+                        <span class="badge ${t.status === 'live' ? 'badge-live' : 'badge-upcoming'}" style="margin-bottom: 6px;">
+                            ${t.status === 'live' ? '🔥 Действующий' : '📅 Предстоящий'}
+                        </span>
+                        <div style="font-weight: 800; color: #fff; font-size: 1rem;">${escapeHtml(t.title)}</div>
+                        <div style="font-size: 0.84rem; color: var(--muted); margin-top: 3px;">${escapeHtml(t.date)} • ${escapeHtml(t.prize)}</div>
+                    </div>
+                    <div class="admin-tourney-actions">
+                        <button type="button" class="btn btn-secondary btn-small" onclick="toggleTournamentStatus(${idx})">
+                            ${t.status === 'live' ? 'В предстоящие' : 'Сделать текущим'}
+                        </button>
+                        <button type="button" class="btn btn-danger btn-small" onclick="deleteTournament(${idx})">Удалить</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addTournament() {
+            const title = document.getElementById('newTourneyTitle').value.trim();
+            const status = document.getElementById('newTourneyStatus').value;
+            const badge = document.getElementById('newTourneyBadge').value.trim() || (status === 'live' ? '● Идёт сейчас' : 'Регистрация открыта');
+            const date = document.getElementById('newTourneyDate').value.trim() || 'Дата уточняется';
+            const format = document.getElementById('newTourneyFormat').value.trim() || 'Кланы до 6 игроков';
+            const prize = document.getElementById('newTourneyPrize').value.trim() || 'Спонсорский призовой фонд';
+            const slots = document.getElementById('newTourneySlots').value.trim() || 'Открыт набор кланов';
+
+            if (!title) {
+                showToast('Введите название турнира');
+                return;
+            }
+
+            tournaments.unshift({
+                id: 't_' + Date.now(),
+                status,
+                badge,
+                title,
+                date,
+                format,
+                prize,
+                slots
+            });
+
+            document.getElementById('newTourneyTitle').value = '';
+            document.getElementById('newTourneyBadge').value = '';
+            document.getElementById('newTourneyDate').value = '';
+            document.getElementById('newTourneyFormat').value = '';
+            document.getElementById('newTourneyPrize').value = '';
+            document.getElementById('newTourneySlots').value = '';
+
+            saveAndRenderTournaments();
+            showToast('Турнир успешно добавлен');
+        }
+
+        function toggleTournamentStatus(index) {
+            const item = tournaments[index];
+            if (!item) return;
+            item.status = item.status === 'live' ? 'upcoming' : 'live';
+            item.badge = item.status === 'live' ? '● Идёт сейчас' : 'Регистрация открыта';
+            saveAndRenderTournaments();
+            showToast(`Статус турнира «${item.title}» изменён`);
+        }
+
+        function deleteTournament(index) {
+            const removed = tournaments[index];
+            tournaments.splice(index, 1);
+            saveAndRenderTournaments();
+            if (removed) showToast(`Турнир «${removed.title}» удалён`);
+        }
+
+        // --- ДАННЫЕ ТАБЛО ---
+        const defaultClans = [
+            { tag: 'IRON', name: 'Стальные', raids: 3, fights: 12, points: 310 },
+            { tag: 'FIRE', name: 'Пламя', raids: 2, fights: 15, points: 265 },
+            { tag: 'VOID', name: 'Чёрная Луна', raids: 2, fights: 9, points: 215 },
+            { tag: 'WOLF', name: 'Волчья Стая', raids: 1, fights: 11, points: 170 }
+        ];
+
+        let clans = JSON.parse(localStorage.getItem('mlrs_cup_clans')) || defaultClans.slice();
+
+        function renderTables() {
+            clans.sort((a, b) => b.points - a.points);
+            localStorage.setItem('mlrs_cup_clans', JSON.stringify(clans));
+
+            const publicBody = document.getElementById('publicTableBody');
+            const adminBody = document.getElementById('adminTableBody');
+            publicBody.innerHTML = '';
+            adminBody.innerHTML = '';
+
+            clans.forEach((clan, index) => {
+                const rank = index + 1;
+                let rankClass = '';
+                if (rank === 1) rankClass = 'rank-1';
+                else if (rank === 2) rankClass = 'rank-2';
+                else if (rank === 3) rankClass = 'rank-3';
+
+                const pubRow = document.createElement('tr');
+                pubRow.innerHTML = `
+                    <td><span class="rank-badge ${rankClass}">${rank}</span></td>
+                    <td><span class="clan-tag">[${escapeHtml(clan.tag)}]</span> ${escapeHtml(clan.name)}</td>
+                    <td>${clan.raids}</td>
+                    <td>${clan.fights}</td>
+                    <td class="points-cell">${clan.points}</td>
+                `;
+                publicBody.appendChild(pubRow);
+
+                const admRow = document.createElement('tr');
+                admRow.innerHTML = `
+                    <td><span class="rank-badge ${rankClass}">${rank}</span></td>
+                    <td><span class="clan-tag">[${escapeHtml(clan.tag)}]</span> ${escapeHtml(clan.name)}</td>
+                    <td>${clan.raids}</td>
+                    <td>${clan.fights}</td>
+                    <td class="points-cell">${clan.points}</td>
+                    <td>
+                        <button type="button" class="btn btn-secondary btn-small" onclick="fillClanForm(${index})">Изм.</button>
+                        <button type="button" class="btn btn-danger btn-small" onclick="deleteClan(${index})">✕</button>
+                    </td>
+                `;
+                adminBody.appendChild(admRow);
+            });
+        }
+
+        function fillClanForm(index) {
+            const c = clans[index];
+            if (!c) return;
+            document.getElementById('inTag').value = c.tag;
+            document.getElementById('inName').value = c.name;
+            document.getElementById('inRaids').value = c.raids;
+            document.getElementById('inFights').value = c.fights;
+            document.getElementById('inPoints').value = c.points;
+            showToast(`Данные [${c.tag}] загружены в форму`);
+        }
+
+        function addOrUpdateClan() {
+            const tag = document.getElementById('inTag').value.trim().toUpperCase();
+            const name = document.getElementById('inName').value.trim();
+            const raids = parseInt(document.getElementById('inRaids').value, 10) || 0;
+            const fights = parseInt(document.getElementById('inFights').value, 10) || 0;
+            const points = parseInt(document.getElementById('inPoints').value, 10) || 0;
+
+            if (!tag || !name) {
+                showToast('Укажите тег и название клана');
+                return;
+            }
+
+            const existingIndex = clans.findIndex(c => c.tag === tag);
+            if (existingIndex !== -1) {
+                clans[existingIndex] = { tag, name, raids, fights, points };
+                showToast(`Клан [${tag}] обновлён`);
+            } else {
+                clans.push({ tag, name, raids, fights, points });
+                showToast(`Клан [${tag}] добавлен в табло`);
+            }
+
+            document.getElementById('inTag').value = '';
+            document.getElementById('inName').value = '';
+            document.getElementById('inRaids').value = '';
+            document.getElementById('inFights').value = '';
+            document.getElementById('inPoints').value = '';
+
+            renderTables();
+        }
+
+        function deleteClan(index) {
+            const removed = clans[index];
+            clans.splice(index, 1);
+            renderTables();
+            if (removed) showToast(`Клан [${removed.tag}] удалён`);
+        }
+
+        function resetClans() {
+            clans = defaultClans.slice();
+            renderTables();
+            showToast('Табло сброшено к начальным данным');
+        }
+
+        // --- ГЕНЕРАТОР ЗАЯВКИ ---
+        function generateApplication() {
+            const tourney = document.getElementById('regTourney').value;
+            const clan = document.getElementById('regClan').value.trim();
+            const leader = document.getElementById('regLeader').value.trim();
+            const players = document.getElementById('regPlayers').value.trim();
+            const recorders = document.getElementById('regRecorders').value.trim();
+
+            if (!clan || !leader || !players) {
+                showToast('Заполните клан, капитана и ID участников');
+                return;
+            }
+
+            const text =
+                `🏆 ЗАЯВКА НА ТУРНИР MLRS CUP\n\n` +
+                `• Турнир: ${tourney}\n` +
+                `• Клан: ${clan}\n` +
+                `• Капитан: ${leader}\n` +
+                `• Состав и ID:\n${players}\n` +
+                `• Запись экрана (откаты): ${recorders || 'Указаны в составе'}\n` +
+                `• С регламентом и правилами античита ознакомлены ✅`;
+
+            const output = document.getElementById('regOutput');
+            output.value = text;
+            output.focus();
+            output.select();
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => {
+                    document.execCommand('copy');
+                });
+            } else {
+                document.execCommand('copy');
+            }
+
+            showToast('Заявка скопирована в буфер обмена');
+        }
+
+        // Инициализация
+        const initialHash = window.location.hash.replace('#', '');
+        if (['tournaments', 'register', 'rules', 'admin'].includes(initialHash)) {
+            switchPage(initialHash);
+        }
+        updateAdminUI();
+        saveAndRenderTournaments();
+        renderTables();
+    </script>
+</body>
+</html>
